@@ -1,5 +1,6 @@
 #include "chess.hpp"
 #include "bot.hpp"
+#include <algorithm>
 #include <atomic>
 #include <cfloat>
 
@@ -129,9 +130,25 @@ double minimax(chess::Board& board, double alpha, double beta, int s, int d) {
   return best;
 }
 
+int moveinterest(chess::Move& m, const chess::Board& board) {
+  int i=0;
+  if (board.isCapture(m)) i++;
+  if (board.givesCheck(m) != chess::CheckType::NO_CHECK) i++;
+  if (m.typeOf() == chess::Move::PROMOTION) i++;
+
+  return i;
+}
+
+void moveorder(chess::Movelist& moves, chess::Board& board) {
+  std::ranges::sort(moves, [board](chess::Move& a, chess::Move& b) {
+                      return moveinterest(a, board) < moveinterest(b, board); 
+                    });
+}
+
 chess::Move searchmove(chess::Board& board, int s, int d) {
   chess::Movelist moves;
   chess::movegen::legalmoves(moves, board);
+  moveorder(moves, board);
   
   if (moves.size() == 0) {
     return chess::Move::NULL_MOVE;
