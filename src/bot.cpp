@@ -4,6 +4,7 @@
 #include <cfloat>
 
 std::atomic<bool> stop(false);
+std::atomic<int64_t> nodeCount(0);
 
 const double PAWNM = 1;
 const double KNIGHTM = 3;
@@ -97,7 +98,7 @@ double eval(chess::Board& board) {
   return e;
 }
 
-double minimax(chess::Board& board, double alpha, double beta, int t, int s, int d) {
+double minimax(chess::Board& board, double alpha, double beta, int s, int d) {
   if (stop) return eval(board); // bail out early if time is up
 
   chess::Movelist moves;
@@ -109,7 +110,7 @@ double minimax(chess::Board& board, double alpha, double beta, int t, int s, int
   double best = (s == 0) ? -DBL_MAX : DBL_MAX;
   for (chess::Move m : moves) {
     board.makeMove(m);
-    double e = minimax(board, alpha, beta, t, !s, d - 1);
+    double e = minimax(board, alpha, beta, !s, d - 1);
     board.unmakeMove(m);
     if (!s) {
       best = (e > best) ? e : best; // white: maximise
@@ -128,24 +129,26 @@ double minimax(chess::Board& board, double alpha, double beta, int t, int s, int
   return best;
 }
 
-chess::Move searchmove(chess::Board& board, int t, int s) {
+chess::Move searchmove(chess::Board& board, int s, int d) {
   chess::Movelist moves;
   chess::movegen::legalmoves(moves, board);
+  
+  if (moves.size() == 0) {
+    return chess::Move::NULL_MOVE;
+  }
+  
   double w = (s == 0) ? -DBL_MAX : DBL_MAX;
-  chess::Move best = chess::Move::NULL_MOVE;
-  int i = 0; //DEBUG
+  chess::Move best = moves[0];
   for (chess::Move m : moves) {
     if (stop) break;
-    i++; //DEBUG
 
     board.makeMove(m);
-    double e = minimax(board, -DBL_MAX, DBL_MAX, t, !s, 4);
+    double e = minimax(board, -DBL_MAX, DBL_MAX, !s, d - 1);
     board.unmakeMove(m);
 
     if (s == 0 && e > w) { w = e; best = m; }
     else if (s == 1 && e < w) { w = e; best = m; }
   }
 
-  std::cout << "Discovered "<< i << " from " << moves.size() << std::endl; //DEBUG
   return best;
 }

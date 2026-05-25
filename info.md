@@ -1,7 +1,9 @@
 
-VERSION 0.0.1
+VERSION 0.1.0
 
 Implemented:
+
+Working minimal UCI protocol
 
 Basic board evaluation with:
 - Preliminary piece material worths

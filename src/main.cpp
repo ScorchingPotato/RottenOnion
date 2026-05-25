@@ -19,17 +19,22 @@ void setBoard(const string& line, Board& board) {
 
   if (token == "startpos") {
     board.setFen(constants::STARTPOS);
+    ss >> token; // check for "moves"
   } else if (token == "fen") {
     string fen;
     while (ss >> token && token != "moves") {
       fen += token + " ";
     }
+    // Remove trailing space from fen
+    if (!fen.empty()) fen.pop_back();
     board.setFen(fen);
   }
 
+  // Now apply moves if token == "moves"
   if (token == "moves") {
-    while (ss >> token) {
-      Move mv = uci::uciToMove(board, token);
+    string move;
+    while (ss >> move) {
+      Move mv = uci::uciToMove(board, move);
       board.makeMove(mv);
     }
   }
@@ -64,10 +69,16 @@ int main() {
   Board board;
 
   while (true) {
-    cin >> command;
+    if (!getline(cin, command)) break;
+    
+    if (command.empty()) continue;
+
+    istringstream iss(command);
+    iss >> command;
 
     if (command == "isready") {
       cout << "readyok" << endl;
+      cout.flush();
 
     } else if (command == "quit") {
       return 0;
@@ -76,30 +87,33 @@ int main() {
       cout << "id name MyBot" << endl;
       cout << "id author Me" << endl;
       cout << "uciok" << endl;
+      cout.flush();
 
     } else if (command == "ucinewgame") {
       board.setFen(constants::STARTPOS);
 
     } else if (command == "position") {
-      string c;
-      getline(cin, c);
-      setBoard(c, board);
-
-    } else if (command == "board") {
-      cout << board << endl;
+      string remainder;
+      getline(iss, remainder);
+      // Trim leading whitespace
+      size_t start = remainder.find_first_not_of(" \t");
+      if (start != string::npos) {
+        setBoard(remainder.substr(start), board);
+      }
 
     } else if (command == "go") {
-      string c;
+      string remainder;
+      getline(iss, remainder);
       int thinkMs;
-      getline(cin, c);
-      parseGo(c, board, thinkMs);
+      parseGo("go" + remainder, board, thinkMs);
 
+      stop = false;
       int s = (board.sideToMove() == Color::WHITE) ? 0 : 1;
 
       // Run the search in a background thread
       chess::Move result = chess::Move::NULL_MOVE;
       std::thread searchThread([&]() {
-        result = searchmove(board, thinkMs, s);
+        result = searchmove(board, s, 4);
       });
 
       // Let it think for thinkMs, then signal it to stop
@@ -110,8 +124,13 @@ int main() {
 
       searchThread.join();
 
-      cout << "bestmove " << uci::moveToUci(result) << endl;
-      board.makeMove(result);
+      if (result != chess::Move::NULL_MOVE) {
+        cout << "bestmove " << uci::moveToUci(result) << endl;
+        board.makeMove(result);
+      } else {
+        cout << "bestmove (none)" << endl;
+      }
+      cout.flush();
     }
   }
 
