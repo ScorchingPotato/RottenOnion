@@ -83,7 +83,16 @@ inline int mirror(int sq) { return 56 - (sq / 8) * 8 + (sq % 8); }
 
 const double POSITIONM = 0.01;
 
-double eval(chess::Board& board) {
+double eval(chess::Board& board, int movelen) {
+  if (board.inCheck() && movelen==0) {
+    if (board.sideToMove() == chess::Color::WHITE) {
+      return -DBL_MAX;
+    } else {
+      return DBL_MAX;
+    }
+  } else if (movelen==0 || board.isRepetition(1)) {
+    return 0.0;
+  }
   double e = 0;
   for (int i = 0; i < 64; i++) {
     chess::Piece p = board.at(chess::Square(i));
@@ -100,12 +109,13 @@ double eval(chess::Board& board) {
 }
 
 double minimax(chess::Board& board, double alpha, double beta, int s, int d) {
-  if (stop) return eval(board); // bail out early if time is up
 
   chess::Movelist moves;
   chess::movegen::legalmoves(moves, board);
+  if (stop) return eval(board, moves.size());
+
   if (d == 0 || moves.size() == 0) {
-    return eval(board);
+    return eval(board, moves.size());
   }
 
   double best = (s == 0) ? -DBL_MAX : DBL_MAX;
@@ -141,7 +151,7 @@ int moveinterest(chess::Move& m, const chess::Board& board) {
 
 void moveorder(chess::Movelist& moves, chess::Board& board) {
   std::ranges::sort(moves, [board](chess::Move& a, chess::Move& b) {
-                      return moveinterest(a, board) < moveinterest(b, board); 
+                      return moveinterest(a, board) > moveinterest(b, board); 
                     });
 }
 

@@ -6,6 +6,6 @@
 extern std::atomic<bool> stop;
 extern std::atomic<int64_t> nodecount;
 
-double eval(chess::Board& board);
+double eval(chess::Board& board, int movelen);
 double minimax(chess::Board& board, double alpha, double beta, int side, int depth);
 chess::Move searchmove(chess::Board& board, int side, int depth);

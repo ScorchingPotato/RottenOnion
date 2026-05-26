@@ -9,6 +9,7 @@ Basic board evaluation with:
 - Preliminary piece material worths
 - Prelimenary piece position/mobility worths
 - Simple, offensive move ordering
+- Checkmate, stalement and draw evaluations
 
 Using minimax algorithm for the brains, including its features and optimizations:
 - Alpha-beta pruning
