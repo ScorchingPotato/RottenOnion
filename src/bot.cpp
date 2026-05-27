@@ -109,7 +109,7 @@ double eval(chess::Board& board, int movelen) {
 }
 
 double minimax(chess::Board& board, double alpha, double beta, int s, int d) {
-
+  nodeCount++;
   chess::Movelist moves;
   chess::movegen::legalmoves(moves, board);
   if (stop) return eval(board, moves.size());
@@ -117,6 +117,7 @@ double minimax(chess::Board& board, double alpha, double beta, int s, int d) {
   if (d == 0 || moves.size() == 0) {
     return eval(board, moves.size());
   }
+  moveorder(moves, board);
 
   double best = (s == 0) ? -DBL_MAX : DBL_MAX;
   for (chess::Move m : moves) {
@@ -150,12 +151,13 @@ int moveinterest(chess::Move& m, const chess::Board& board) {
 }
 
 void moveorder(chess::Movelist& moves, chess::Board& board) {
-  std::ranges::sort(moves, [board](chess::Move& a, chess::Move& b) {
+  std::ranges::sort(moves, [&board](chess::Move& a, chess::Move& b) {
                       return moveinterest(a, board) > moveinterest(b, board); 
                     });
 }
 
 chess::Move searchmove(chess::Board& board, int s, int d) {
+  nodeCount = 0;
   chess::Movelist moves;
   chess::movegen::legalmoves(moves, board);
   moveorder(moves, board);
@@ -173,9 +175,13 @@ chess::Move searchmove(chess::Board& board, int s, int d) {
     double e = minimax(board, -DBL_MAX, DBL_MAX, !s, d - 1);
     board.unmakeMove(m);
 
-    if (s == 0 && e > w) { w = e; best = m; }
-    else if (s == 1 && e < w) { w = e; best = m; }
+    if (s == 0 && e > w) {
+      w = e; best = m;
+    }
+    else if (s == 1 && e < w) {
+      w = e; best = m;
+    }
   }
-
+  std::cout << "info nodes " << nodeCount.load() << " score cp " << w << std::endl;
   return best;
 }

@@ -3,7 +3,8 @@ VERSION 0.1.0
 
 Implemented:
 
-Working minimal UCI protocol
+Working minimal UCI protocol:
+- Node count and evaluation info
 
 Basic board evaluation with:
 - Preliminary piece material worths
@@ -13,5 +14,6 @@ Basic board evaluation with:
 
 Using minimax algorithm for the brains, including its features and optimizations:
 - Alpha-beta pruning
+- Move ordering
 
 ELO dif - UNKNOWN (0)
