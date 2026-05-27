@@ -54,10 +54,10 @@ void parseGo(const std::string& line, Board& board, int& thinkMs) {
       thinkMs = INT_MAX;
     } else if (token == "wtime" && board.sideToMove() == Color::WHITE) {
       int t; ss >> t;
-      thinkMs = t / 3;
+      thinkMs = t / 10;
     } else if (token == "btime" && board.sideToMove() == Color::BLACK) {
       int t; ss >> t;
-      thinkMs = t / 3;
+      thinkMs = t / 10;
     }
   }
 
