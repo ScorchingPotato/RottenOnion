@@ -82,8 +82,8 @@ int main() {
       return 0;
 
     } else if (command == "uci") {
-      cout << "id name MyBot" << endl;
-      cout << "id author Me" << endl;
+      cout << "id name RottenOnion" << endl;
+      cout << "id author Jokubas Raginis" << endl;
       cout << "uciok" << endl;
       cout.flush();
 
