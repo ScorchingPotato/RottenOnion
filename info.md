@@ -3,6 +3,10 @@ VERSION 0.1.0
 
 Implemented:
 
+Time managemnet:
+- Benchmark calculating nps for depth adjustment
+- Depth adjustment based on root moves of a search
+
 Working minimal UCI protocol:
 - Node count and evaluation info
 

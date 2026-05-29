@@ -19,18 +19,16 @@ void setBoard(const string& line, Board& board) {
 
   if (token == "startpos") {
     board.setFen(constants::STARTPOS);
-    ss >> token; // check for "moves"
+    ss >> token;
   } else if (token == "fen") {
     string fen;
     while (ss >> token && token != "moves") {
       fen += token + " ";
     }
-    // Remove trailing space from fen
     if (!fen.empty()) fen.pop_back();
     board.setFen(fen);
   }
 
-  // Now apply moves if token == "moves"
   if (token == "moves") {
     string move;
     while (ss >> move) {
@@ -45,7 +43,7 @@ void parseGo(const std::string& line, Board& board, int& thinkMs) {
   std::string token;
   ss >> token; // consume "go"
 
-  thinkMs = 1000; // default
+  thinkMs = 1000;
 
   while (ss >> token) {
     if (token == "movetime") {
@@ -54,10 +52,10 @@ void parseGo(const std::string& line, Board& board, int& thinkMs) {
       thinkMs = INT_MAX;
     } else if (token == "wtime" && board.sideToMove() == Color::WHITE) {
       int t; ss >> t;
-      thinkMs = t / 10;
+      thinkMs = t / 20;
     } else if (token == "btime" && board.sideToMove() == Color::BLACK) {
       int t; ss >> t;
-      thinkMs = t / 10;
+      thinkMs = t / 20;
     }
   }
 
@@ -70,13 +68,13 @@ int main() {
 
   while (true) {
     if (!getline(cin, command)) break;
-    
     if (command.empty()) continue;
 
     istringstream iss(command);
     iss >> command;
 
     if (command == "isready") {
+      runBenchmark();
       cout << "readyok" << endl;
       cout.flush();
 
@@ -95,7 +93,6 @@ int main() {
     } else if (command == "position") {
       string remainder;
       getline(iss, remainder);
-      // Trim leading whitespace
       size_t start = remainder.find_first_not_of(" \t");
       if (start != string::npos) {
         setBoard(remainder.substr(start), board);
@@ -110,13 +107,11 @@ int main() {
       stop = false;
       int s = (board.sideToMove() == Color::WHITE) ? 0 : 1;
 
-      // Run the search in a background thread
       chess::Move result = chess::Move::NULL_MOVE;
       std::thread searchThread([&]() {
-        result = searchmove(board, s, 4);
+        result = searchmove(board, s, thinkMs);
       });
 
-      // Let it think for thinkMs, then signal it to stop
       if (thinkMs != INT_MAX) {
         std::this_thread::sleep_for(std::chrono::milliseconds(thinkMs));
         stop = true;
